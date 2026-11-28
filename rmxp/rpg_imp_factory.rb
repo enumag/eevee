@@ -25,12 +25,13 @@ class RPGImperativeFactory < RPGFactory
     return list
   end
 
-  def commands(&block)
-    return compile_context(Contexts::ExecutionContext, &block)
+  def map(**args, &block)
+    args[:events], args[:data] = compile_context(Contexts::MapContext, &block)
+    super
   end
 
-  def events(&block)
-    return compile_context(Contexts::MapContext, &block)
+  def commands(&block)
+    return compile_context(Contexts::ExecutionContext, &block)
   end
 
   module Contexts
@@ -81,7 +82,7 @@ class RPGImperativeFactory < RPGFactory
       end
 
       def compile
-        return @events
+        return @events, @data
       end
 
       # Commands
@@ -93,6 +94,10 @@ class RPGImperativeFactory < RPGFactory
         event.pages = block.nil? ? [@factory.page()] : @factory.compile_context(Contexts::EventContext, &block)
         @events.push(event)
         return event
+      end
+
+      def table(x:, y:, z:, data: [])
+        @data = @factory.table(x: x, y: y, z: z, data: data)
       end
     end
 

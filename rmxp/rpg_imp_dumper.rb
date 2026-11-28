@@ -57,13 +57,12 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "bgs: " + audio(map.bgs) + ",\n" unless objects_equal?(map.bgs, DEFAULT_BGS)
     raise "non-empty map encounter_list" if map.encounter_list != []
     value += indent(level + 1) + "encounter_step: " + map.encounter_step.inspect + ",\n" if map.encounter_step != 30
-    value += indent(level + 1) + "events: events {\n"
+    value += indent(level) + ") {\n"
     map.events.each do |key, event|
-      value += event(event, level + 2) + "\n"
+      value += event(event, level + 1) + "\n"
     end
-    value += indent(level + 1) + "},\n"
-    value += indent(level + 1) + "data: " + table(map.data, level + 1, mode: :map, digits: 4) + ",\n"
-    value += indent(level) + ")\n"
+    value += indent(level + 1) + table(map.data, level + 1, mode: :map, digits: 4) + "\n"
+    value += indent(level) + "}\n"
     return value
   end
 
