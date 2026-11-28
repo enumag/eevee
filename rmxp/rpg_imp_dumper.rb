@@ -50,7 +50,7 @@ class RPGImperativeDumper < RPGDumper
     end
 
     value += indent(level) + "map(\n"
-    value += indent(level + 1) + "tileset_id: " + map.tileset_id.inspect + ",\n" if map.tileset_id != 1
+    value += indent(level + 1) + "tileset: " + map.tileset_id.inspect + ",\n" if map.tileset_id != 1
     value += indent(level + 1) + "autoplay_bgm: " + map.autoplay_bgm.inspect + ",\n" if map.autoplay_bgm != false
     value += indent(level + 1) + "bgm: " + audio(map.bgm) + ",\n" unless objects_equal?(map.bgm, DEFAULT_AUDIO)
     value += indent(level + 1) + "autoplay_bgs: " + map.autoplay_bgs.inspect + ",\n" if map.autoplay_bgs != false
@@ -508,7 +508,7 @@ class RPGImperativeDumper < RPGDumper
   }
 
   PROPERTY_NAMES_GLOBAL = {
-    0 => 'map_id',
+    0 => 'map',
     1 => 'party_members',
     2 => 'player.gold',
     3 => 'steps',
@@ -534,11 +534,11 @@ class RPGImperativeDumper < RPGDumper
     when 2
       value += command.parameters[4].inspect + ".." + command.parameters[5].inspect
     when 3
-      value += "items" + command.parameters[4..].inspect
+      value += "item" + command.parameters[4..].inspect
     when 4
-      value += "actors" + command.parameters[4..].inspect
+      value += "actor" + command.parameters[4..].inspect
     when 5
-      value += "enemies" + command.parameters[4..].inspect
+      value += "enemy" + command.parameters[4..].inspect
     when 6
       value += character(command.parameters[4]) + "." + PROPERTY_NAMES_CHARACTERS[command.parameters[5]]
     when 7

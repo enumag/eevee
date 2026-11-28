@@ -60,11 +60,11 @@ class RPGImperativeFactory < RPGFactory
       def event() = Wrappers::EventSourceProxy.new(self)
       def self_switch() = Wrappers::OwnSelfSwitches.new(self)
 
-      def items() = Wrappers::Items.new(self)
-      def actors() = Wrappers::Actors.new(self)
-      def enemies() = Wrappers::Enemies.new(self)
+      def item() = Wrappers::Items.new(self)
+      def actor() = Wrappers::Actors.new(self)
+      def enemy() = Wrappers::Enemies.new(self)
 
-      def map_id() = Wrappers::GlobalValue.new(:map_id)
+      def map() = Wrappers::GlobalValue.new(:map)
       def party_members() = Wrappers::GlobalValue.new(:party_members)
       def steps() = Wrappers::GlobalValue.new(:steps)
       def play_time() = Wrappers::GlobalValue.new(:play_time)
