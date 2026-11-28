@@ -17,7 +17,7 @@ class RPGImperativeFactory < RPGFactory
     list = []
     for instruction in instructions
       if instruction.is_a?(RPG::EventCommand) || instruction.is_a?(RPG::MoveCommand)
-        list << instruction
+        list.push instruction
       elsif instruction.respond_to?("compile")
         list.push *instruction.compile
       end
