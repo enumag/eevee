@@ -745,16 +745,15 @@ class RPGImperativeFactory < RPGFactory
     end
 
     class GlobalValue < HolderProxy; end
-    class TimerValue < GlobalValue
+    class ComparableValue < GlobalValue
       def <=(value) = [self, "<=", value]
       def >=(value) = [self, ">=", value]
     end
-    class GoldValue < GlobalValue
+    class TimerValue < ComparableValue
+    end
+    class GoldValue < ComparableValue
       def +(value) = ["+=", value]
       def -(value) = ["-=", value]
-
-      def <=(value) = [self, "<=", value]
-      def >=(value) = [self, ">=", value]
     end
   end
 end
