@@ -40,7 +40,7 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "bgs: " + audio(map.bgs) + ",\n" unless objects_equal?(map.bgs, DEFAULT_BGS)
     raise "non-empty map encounter_list" if map.encounter_list != []
     value += indent(level + 1) + "encounter_step: " + map.encounter_step.inspect + ",\n" if map.encounter_step != 30
-    value += indent(level + 1) + "events: events {\n\n"
+    value += indent(level + 1) + "events: events {\n"
     map.events.each do |key, event|
       value += event(event, level + 2) + "\n\n"
     end
@@ -414,7 +414,7 @@ class RPGImperativeDumper < RPGDumper
   def command_event_location(command, level)
     raise "unexpected command parameters" if command.parameters.count != 5
     char = character(command.parameters[0])
-    function = "event_location"
+    function = "set_location"
     parts = []
     if command.parameters[1] == 0
       parts << "x: " + command.parameters[2].inspect
@@ -423,7 +423,7 @@ class RPGImperativeDumper < RPGDumper
       parts << "x: " + variable(command.parameters[2])
       parts << "y: " + variable(command.parameters[3])
     else
-      function = "event_location_swap"
+      function = "swap_location"
       parts << "target: " + character(command.parameters[2])
     end
     parts << "direction: " + RPGFactory::DIRECTION[command.parameters[4]].inspect

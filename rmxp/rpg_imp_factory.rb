@@ -680,8 +680,8 @@ class RPGImperativeFactory < RPGFactory
       def screen_y() = CharacterValue.new(@event, :screen_y)
       def terrain_tag() = CharacterValue.new(@event, :terrain_tag)
 
-      def event_location(x:, y:, direction:) = @context.event_location(self, x: x, y: y, direction: direction)
-      def event_location_swap(target:, direction:) = @context.event_location_swap(self, target: target, direction: direction)
+      def set_location(x:, y:, direction:) = @context.event_location(self, x: x, y: y, direction: direction)
+      def swap_location(target:, direction:) = @context.event_location_swap(self, target: target, direction: direction)
       def route(&block) = @context.set_move_route(self, &block)
       def animation(animation) = @context.show_animation(self, animation)
     end
