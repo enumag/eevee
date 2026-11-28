@@ -217,7 +217,7 @@ def import_file(file, checksums, input_dir, output_dir)
   now = Time.now.strftime("%Y-%m-%d_%H-%M-%S")
 
   # Skip import if checksum matches
-  return nil if ! local_merge && skip_file(record, data_checksum, export_checksum, import_only)
+  return nil if !local_merge && skip_file(record, data_checksum, export_checksum, import_only)
 
   # Load the data from yaml or ruby file
   data = $CONFIG.use_ruby? ? load_ruby(export_file) : load_yaml(export_file)
@@ -271,7 +271,7 @@ def export_file(file, checksums, maps, input_dir, output_dir)
   data_checksum = calculate_checksum(data_file)
   now = Time.now.strftime("%Y-%m-%d_%H-%M-%S")
 
-  # Skip import if checksum matches
+  # Skip export if checksum matches
   return nil if skip_file(record, data_checksum, export_checksum, import_only)
 
   # Load the data from rmxp's data file
