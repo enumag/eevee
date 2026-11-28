@@ -96,8 +96,7 @@ class RPGImperativeDumper < RPGDumper
     unless objects_equal?(page.condition, DEFAULT_CONDITION)
       value += indent(level + 1) + "switch1: " + switch(page.condition.switch1_id) + ",\n" if page.condition.switch1_valid
       value += indent(level + 1) + "switch2: " + switch(page.condition.switch2_id) + ",\n" if page.condition.switch2_valid
-      value += indent(level + 1) + "variable: " + variable(page.condition.variable_id) + ",\n" if page.condition.variable_valid
-      value += indent(level + 1) + "at_least: " + page.condition.variable_value.inspect + ",\n" if page.condition.variable_valid
+      value += indent(level + 1) + "variable: " + variable(page.condition.variable_id) + " >= " + page.condition.variable_value.inspect + ",\n" if page.condition.variable_valid
       value += indent(level + 1) + "self_switch: " + page.condition.self_switch_ch.inspect + ",\n" if page.condition.self_switch_valid
     end
 

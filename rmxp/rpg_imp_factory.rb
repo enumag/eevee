@@ -102,6 +102,8 @@ class RPGImperativeFactory < RPGFactory
     end
 
     class EventContext
+      include Context
+
       def initialize(factory)
         @pages = []
         @factory = factory
@@ -113,13 +115,16 @@ class RPGImperativeFactory < RPGFactory
 
       # Commands
 
-      def v = Wrappers::ArraySyntax.new
-      def s = Wrappers::ArraySyntax.new
-
       def graphic(**args) = @factory.graphic(**args)
 
       def page(**args, &block)
         args[:commands] = @factory.compile_context(Contexts::ExecutionContext, &block) unless block.nil?
+        args[:switch1] = unwrap(args[:switch1]) unless args[:switch1].nil?
+        args[:switch2] = unwrap(args[:switch2]) unless args[:switch2].nil?
+        unless args[:variable].nil?
+          args[:at_least] = args[:variable][2]
+          args[:variable] = unwrap(args[:variable][0])
+        end
         @pages.push(@factory.page(**args))
       end
 
