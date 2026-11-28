@@ -26,6 +26,16 @@ file_list:
   - "MapInfos.rxdata"
   - "System.rxdata"
   - "Tilesets.rxdata"
+  # Trash
+  - "Actors.rxdata"
+  - "Armors.rxdata"
+  - "Classes.rxdata"
+  - "Enemies.rxdata"
+  - "Items.rxdata"
+  - "Skills.rxdata"
+  - "States.rxdata"
+  - "Troops.rxdata"
+  - "Weapons.rxdata"
 
 # This array specifies all .rxdata files that should be imported but not
 # exported. They'll only be exported in case the yaml file is missing.
