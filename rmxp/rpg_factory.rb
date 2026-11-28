@@ -86,18 +86,19 @@ class RPGFactory
   def map(
     data:,
     events:,
-    tileset_id: 1,
+    tileset: 1,
     autoplay_bgm: false,
     bgm: RPG::AudioFile.new,
     autoplay_bgs: false,
     bgs: RPG::AudioFile.new("", 80),
     encounter_list: [],
-    encounter_step: 30
+    encounter_step: 30,
+    tileset_id: nil # Backwards compatibility
   )
     verify_audio(:BGM, bgm.name)
     verify_audio(:BGS, bgs.name)
     map = RPG::Map.new(data.xsize, data.ysize)
-    map.tileset_id = tileset_id
+    map.tileset_id = tileset
     map.autoplay_bgm = autoplay_bgm
     map.bgm = bgm
     map.autoplay_bgs = autoplay_bgs
@@ -124,6 +125,8 @@ class RPGFactory
     @used_events.each do |id|
       @missing_events.push id if events_hash[id].nil?
     end
+    # Backwards compatibility
+    map.tileset_id = tileset_id if tileset_id != nil
     return map
   end
 
@@ -261,25 +264,28 @@ class RPGFactory
   end
 
   def graphic(
-    tile_id: 0,
+    tile: 0,
     name: "",
     hue: 0,
     direction: :down,
     pattern: 0,
     opacity: 255,
     blending: :normal,
-    blend_type: nil
+    # Backwards compatibility
+    blend_type: nil,
+    tile_id: nil
   )
     verify_graphic(:CHARACTER, name)
     graphic = RPG::Event::Page::Graphic.new
-    graphic.tile_id = tile_id
+    graphic.tile_id = tile
     graphic.character_name = name
     graphic.character_hue = hue
     graphic.direction = DIRECTION_INVERSE[direction]
     graphic.pattern = pattern
     graphic.opacity = opacity
     graphic.blend_type = BLENDING_INVERSE[blending]
-    graphic.blend_type = blend_type if blend_type != nil # backwards compatibility
+    graphic.blend_type = blend_type if blend_type != nil # Backwards compatibility
+    graphic.tile_id = tile_id if tile_id != nil # Backwards compatibility
     return graphic
   end
 
@@ -750,7 +756,7 @@ class RPGFactory
   CHARACTER_PROPERTY_INVERSE = CHARACTER_PROPERTY.invert
 
   OTHER_PROPERTY = {
-    0 => :map_id,
+    0 => :map,
     1 => :party_members,
     2 => :gold,
     3 => :steps,
@@ -784,6 +790,8 @@ class RPGFactory
     elsif args[:character] != nil
       parameters.append 6, args[:character], CHARACTER_PROPERTY_INVERSE[args[:property]]
     elsif args[:property] != nil
+      # Backwards compatibility
+      args[:property] = :map if args[:property] == :map_id
       parameters.append 7, OTHER_PROPERTY_INVERSE[args[:property]]
     end
 
@@ -1317,19 +1325,22 @@ class RPGFactory
 
   def mapinfo(
     name: "",
-    parent_id: 0,
+    parent: 0,
     order: 0,
     expanded: false,
     scroll_x: 0,
-    scroll_y: 0
+    scroll_y: 0,
+    parent_id: nil # Backwards compatibility
   )
     mapinfo = RPG::MapInfo.new
     mapinfo.name = name
-    mapinfo.parent_id = parent_id
+    mapinfo.parent_id = parent
     mapinfo.order = order
     mapinfo.expanded = expanded
     mapinfo.scroll_x = scroll_x
     mapinfo.scroll_y = scroll_y
+    # Backwards compatibility
+    mapinfo.parent_id = parent_id if parent_id != nil
     return mapinfo
   end
 
@@ -1480,16 +1491,20 @@ class RPGFactory
     enemy_collapse_se: RPG::AudioFile.new("", 80),
     magic_number: 0,
     party_members: [1],
-    test_troop_id: 1,
-    start_map_id: 1,
-    edit_map_id: 1,
+    test_troop: 1,
+    start_map: 1,
+    edit_map: 1,
     start_x: 0,
     start_y: 0,
     elements: ["", ""],
     words: RPG::System::Words.new,
     test_battlers: [RPG::System::TestBattler.new],
     switches:,
-    variables:
+    variables:,
+    # Backwards compatibility
+    test_troop_id: nil,
+    start_map_id: nil,
+    edit_map_id: nil
   )
     verify_audio(:BGM, title_bgm.name)
     verify_audio(:BGM, battle_bgm.name)
@@ -1533,9 +1548,9 @@ class RPGFactory
     object.enemy_collapse_se = enemy_collapse_se
     object.magic_number = magic_number
     object.party_members = party_members
-    object.test_troop_id = test_troop_id
-    object.start_map_id = start_map_id
-    object.edit_map_id = edit_map_id
+    object.test_troop_id = test_troop
+    object.start_map_id = start_map
+    object.edit_map_id = edit_map
     object.start_x = start_x
     object.start_y = start_y
     object.elements = elements
@@ -1543,6 +1558,10 @@ class RPGFactory
     object.test_battlers = test_battlers
     object.switches = switches
     object.variables = variables
+    # Backwards compatibility
+    object.test_troop_id = test_troop_id if test_troop_id != nil
+    object.start_map_id = start_map_id if start_map_id != nil
+    object.edit_map_id = edit_map_id if edit_map_id != nil
     return object
   end
 

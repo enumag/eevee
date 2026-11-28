@@ -119,7 +119,7 @@ class RPGDumper
     end
 
     value += indent(level) + "map(\n"
-    value += indent(level + 1) + "tileset_id: " + map.tileset_id.inspect + ",\n" if map.tileset_id != 1
+    value += indent(level + 1) + "tileset: " + map.tileset_id.inspect + ",\n" if map.tileset_id != 1
     value += indent(level + 1) + "autoplay_bgm: " + map.autoplay_bgm.inspect + ",\n" if map.autoplay_bgm != false
     value += indent(level + 1) + "bgm: " + audio(map.bgm) + ",\n" unless objects_equal?(map.bgm, DEFAULT_AUDIO)
     value += indent(level + 1) + "autoplay_bgs: " + map.autoplay_bgs.inspect + ",\n" if map.autoplay_bgs != false
@@ -896,7 +896,7 @@ class RPGDumper
   def graphic(graphic, level)
     value = "graphic("
     parameters = []
-    parameters.push "tile_id: " + graphic.tile_id.inspect if graphic.tile_id != 0
+    parameters.push "tile: " + graphic.tile_id.inspect if graphic.tile_id != 0
     parameters.push "name: " + graphic.character_name.inspect if graphic.character_name != ""
     parameters.push "hue: " + graphic.character_hue.inspect if graphic.character_hue != 0
     parameters.push "direction: " + RPGFactory::DIRECTION[graphic.direction].inspect if graphic.direction != 2
@@ -1289,7 +1289,7 @@ class RPGDumper
   def mapinfo(mapinfo, level)
     value = "mapinfo(\n"
     value += indent(level + 1) + "name: " + mapinfo.name.inspect + ",\n" if mapinfo.name != ""
-    value += indent(level + 1) + "parent_id: " + mapinfo.parent_id.inspect + ",\n" if mapinfo.parent_id != 0
+    value += indent(level + 1) + "parent: " + mapinfo.parent_id.inspect + ",\n" if mapinfo.parent_id != 0
     value += indent(level + 1) + "order: " + mapinfo.order.inspect + ",\n" if mapinfo.order != 0
     value += indent(level + 1) + "expanded: " + mapinfo.expanded.inspect + ",\n" if mapinfo.expanded != false
     value += indent(level + 1) + "scroll_x: " + mapinfo.scroll_x.inspect + ",\n" if mapinfo.scroll_x != 0
@@ -1425,9 +1425,9 @@ class RPGDumper
 
     value += indent(level + 1) + "magic_number: " + system.magic_number.inspect + ",\n" if system.magic_number != 0
     value += indent(level + 1) + "party_members: " + system.party_members.inspect + ",\n" if system.party_members != [1]
-    value += indent(level + 1) + "test_troop_id: " + system.test_troop_id.inspect + ",\n" if system.test_troop_id != 1
-    value += indent(level + 1) + "edit_map_id: " + system.edit_map_id.inspect + ",\n" if system.edit_map_id != 1
-    value += indent(level + 1) + "start_map_id: " + system.start_map_id.inspect + ",\n" if system.start_map_id != 1
+    value += indent(level + 1) + "test_troop: " + system.test_troop_id.inspect + ",\n" if system.test_troop_id != 1
+    value += indent(level + 1) + "edit_map: " + system.edit_map_id.inspect + ",\n" if system.edit_map_id != 1
+    value += indent(level + 1) + "start_map: " + system.start_map_id.inspect + ",\n" if system.start_map_id != 1
     value += indent(level + 1) + "start_x: " + system.start_x.inspect + ",\n" if system.start_x != 0
     value += indent(level + 1) + "start_y: " + system.start_y.inspect + ",\n" if system.start_y != 0
     value += indent(level + 1) + "elements: " + system.elements.inspect + ",\n" if system.elements != ["", ""]
