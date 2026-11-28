@@ -86,18 +86,13 @@ class RPGImperativeFactory < RPGFactory
 
       # Commands
 
-      def event(id:, name:, x:, y:, pages: [])
+      def event(id:, name:, x:, y:, &block)
         event = RPG::Event.new(x, y)
         event.id = id
         event.name = name
-        pages.push @factory.page() if pages == []
-        event.pages = pages
+        event.pages = block.nil? ? [@factory.page()] : @factory.compile_context(Contexts::EventContext, &block)
         @events.push(event)
         return event
-      end
-
-      def pages(&block)
-        return @factory.compile_context(Contexts::EventContext, &block)
       end
     end
 
@@ -116,16 +111,16 @@ class RPGImperativeFactory < RPGFactory
       def v = Wrappers::ArraySyntax.new
       def s = Wrappers::ArraySyntax.new
 
-      def page(**args) = @pages.push(@factory.page(**args))
       def graphic(**args) = @factory.graphic(**args)
+
+      def page(**args, &block)
+        args[:commands] = @factory.compile_context(Contexts::ExecutionContext, &block) unless block.nil?
+        @pages.push(@factory.page(**args))
+      end
 
       def route(&block)
         route, repeat, skippable = @factory.compile_context(Contexts::MoveRouteContext, &block)
         return @factory.route(*route, repeat: repeat, skippable: skippable)
-      end
-
-      def commands(&block)
-        return @factory.compile_context(Contexts::ExecutionContext, &block)
       end
     end
 

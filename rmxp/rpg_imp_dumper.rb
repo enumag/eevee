@@ -1,8 +1,8 @@
 class RPGImperativeDumper < RPGDumper
   def command_array(commands, level)
-    value = indent(level) + "commands: commands {\n"
+    value = " {\n"
     value += command_list(commands, level + 1)
-    value += indent(level) + "},\n"
+    value += indent(level) + "}\n"
     return value
   end
 
@@ -14,6 +14,23 @@ class RPGImperativeDumper < RPGDumper
   def route(route, level)
     value = "route {\n"
     value += format_move_route(route, level)
+    return value
+  end
+
+  def common_event(event, level)
+    value = indent(level) + "common_event(\n"
+    value += indent(level + 1) + "id: " + event.id.inspect + ",\n" if event.id != 0
+    value += indent(level + 1) + "name: " + event.name.inspect + ",\n" if event.name != ""
+    value += indent(level + 1) + "trigger: " + RPGFactory::COMMON_EVENT_TRIGGER[event.trigger].inspect + ",\n" if event.trigger != 0
+    value += indent(level + 1) + "switch: " + switch(event.switch_id) + ",\n" if event.trigger != 0
+
+    commands = event.list.clone
+    last = commands.pop
+    raise "unexpected last event command" unless objects_equal?(last, DEFAULT_COMMAND)
+    if event.list.count > 1
+      value += indent(level + 1) + "commands: commands" + command_array(commands, level + 1)
+    end
+    value += indent(level) + "),\n"
     return value
   end
 
@@ -42,7 +59,7 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "encounter_step: " + map.encounter_step.inspect + ",\n" if map.encounter_step != 30
     value += indent(level + 1) + "events: events {\n"
     map.events.each do |key, event|
-      value += event(event, level + 2) + "\n\n"
+      value += event(event, level + 2) + "\n"
     end
     value += indent(level + 1) + "},\n"
     value += indent(level + 1) + "data: " + table(map.data, level + 1, mode: :map, digits: 4) + ",\n"
@@ -51,23 +68,63 @@ class RPGImperativeDumper < RPGDumper
   end
 
   def event(event, level)
-    value = indent(level) + "event(\n"
-    value += indent(level + 1) + "id: " + event.id.inspect + ",\n"
-    value += indent(level + 1) + "name: " + event.name.inspect + ",\n"
-    value += indent(level + 1) + "x: " + event.x.inspect + ",\n"
-    value += indent(level + 1) + "y: " + event.y.inspect + ",\n"
+    value = indent(level) + "event("
+    value += "id: " + event.id.inspect + ", "
+    value += "name: " + event.name.inspect + ", "
+    value += "x: " + event.x.inspect + ", "
+    value += "y: " + event.y.inspect + ")"
 
     if event.pages.count > 1 || ! objects_equal?(event.pages[0], DEFAULT_PAGE)
-      value += indent(level + 1) + "pages: pages {\n"
+      value += " {"
 
       event.pages.each_with_index do |page, i|
-        value += indent(level + 2) + page(page, level + 2) + "\n"
+        value += "\n" + indent(level + 1) + page(page, level + 1)
       end
 
-      value += indent(level + 1) + "}\n"
+      value += indent(level) + "}\n"
+    else
+      value += "\n"
     end
 
-    value += indent(level) + ")"
+    return value
+  end
+
+  def page(page, level)
+    return "page\n" if objects_equal?(page, DEFAULT_PAGE)
+
+    value = ""
+
+    unless objects_equal?(page.condition, DEFAULT_CONDITION)
+      value += indent(level + 1) + "switch1: " + switch(page.condition.switch1_id) + ",\n" if page.condition.switch1_valid
+      value += indent(level + 1) + "switch2: " + switch(page.condition.switch2_id) + ",\n" if page.condition.switch2_valid
+      value += indent(level + 1) + "variable: " + variable(page.condition.variable_id) + ",\n" if page.condition.variable_valid
+      value += indent(level + 1) + "at_least: " + page.condition.variable_value.inspect + ",\n" if page.condition.variable_valid
+      value += indent(level + 1) + "self_switch: " + page.condition.self_switch_ch.inspect + ",\n" if page.condition.self_switch_valid
+    end
+
+    value += indent(level + 1) + "graphic: " + graphic(page.graphic, level + 1) + ",\n" unless objects_equal?(page.graphic, DEFAULT_GRAPHIC)
+    value += indent(level + 1) + "move_type: " + RPGFactory::EVENT_MOVE_TYPE[page.move_type].inspect + ",\n" if page.move_type != 0
+    value += indent(level + 1) + "move_speed: " + page.move_speed.inspect + ",\n" if page.move_speed != 3
+    value += indent(level + 1) + "move_frequency: " + page.move_frequency.inspect + ",\n" if page.move_frequency != 3
+    value += page_route(page, level)
+    value += indent(level + 1) + "walk_anim: " + page.walk_anime.inspect + ",\n" if page.walk_anime != true
+    value += indent(level + 1) + "stop_anim: " + page.step_anime.inspect + ",\n" if page.step_anime != false
+    value += indent(level + 1) + "direction_fix: " + page.direction_fix.inspect + ",\n" if page.direction_fix != false
+    value += indent(level + 1) + "through: " + page.through.inspect + ",\n" if page.through != false
+    value += indent(level + 1) + "always_on_top: " + page.always_on_top.inspect + ",\n" if page.always_on_top != false
+    value += indent(level + 1) + "trigger: " + RPGFactory::EVENT_TRIGGER[page.trigger].inspect + ",\n" if page.trigger != 0
+
+    value = value == "" ? "page" : "page(\n" + value + indent(level) + ")"
+
+    commands = page.list.clone
+    last = commands.pop
+    raise "unexpected last event command" unless objects_equal?(last, DEFAULT_COMMAND)
+    if page.list.count > 1
+      value += command_array(commands, level)
+    else
+      value += "\n"
+    end
+
     return value
   end
 
