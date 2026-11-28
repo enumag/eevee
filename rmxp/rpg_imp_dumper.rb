@@ -285,7 +285,7 @@ class RPGImperativeDumper < RPGDumper
   def character(id)
     return "player" if id == -1
     return "this" if id == 0
-    return "events[" + id.to_s + "]"
+    return "event[" + id.to_s + "]"
   end
 
   def command_indented_simple(command, parts, level)

@@ -65,7 +65,7 @@ class RPGImperativeFactory < RPGFactory
 
       def v() = Wrappers::Variables.new(self)
       def s() = Wrappers::Switches.new(self)
-      def events() = Wrappers::EventSourceProxy.new(self)
+      def event() = Wrappers::EventSourceProxy.new(self)
       def self_switch() = Wrappers::OwnSelfSwitches.new(self)
 
       def items() = Wrappers::Items.new(self)
