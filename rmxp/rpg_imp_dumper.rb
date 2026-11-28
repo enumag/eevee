@@ -498,25 +498,6 @@ class RPGImperativeDumper < RPGDumper
     return value
   end
 
-  PROPERTY_NAMES_CHARACTERS = {
-    0 => 'x',
-    1 => 'y',
-    2 => 'direction',
-    3 => 'screen_x',
-    4 => 'screen_y',
-    5 => 'terrain_tag',
-  }
-
-  PROPERTY_NAMES_GLOBAL = {
-    0 => 'map',
-    1 => 'party_members',
-    2 => 'player.gold',
-    3 => 'steps',
-    4 => 'play_time',
-    5 => 'timer',
-    6 => 'save_count',
-  }
-
   def command_variable(command, level)
     value = indent(level)
     if command.parameters[0] == command.parameters[1]
@@ -540,9 +521,13 @@ class RPGImperativeDumper < RPGDumper
     when 5
       value += "enemy" + command.parameters[4..].inspect
     when 6
-      value += character(command.parameters[4]) + "." + PROPERTY_NAMES_CHARACTERS[command.parameters[5]]
+      property = RPGFactory::CHARACTER_PROPERTY[command.parameters[5]].to_s
+      property = property.gsub("map_", "")
+      value += character(command.parameters[4]) + "." + property
     when 7
-      value += PROPERTY_NAMES_GLOBAL[command.parameters[4]]
+      property = RPGFactory::OTHER_PROPERTY[command.parameters[4]].to_s
+      property = "player.gold" if property == "gold"
+      value += property
     end
 
     value += "\n"
