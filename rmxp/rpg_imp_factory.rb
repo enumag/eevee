@@ -1,6 +1,9 @@
 class RPGImperativeFactory < RPGFactory
-  def v = Wrappers::ArraySyntax.new
-  def s = Wrappers::ArraySyntax.new
+  def evaluate(script, file: '')
+    return compile_context(Contexts::GlobalContext) do
+      eval(script, nil, file)
+    end
+  end
 
   def create_context(context_class, *args, &block)
     context = context_class.new(self, *args)
@@ -23,15 +26,6 @@ class RPGImperativeFactory < RPGFactory
       end
     end
     return list
-  end
-
-  def map(**args, &block)
-    args[:events], args[:data] = compile_context(Contexts::MapContext, &block)
-    super
-  end
-
-  def commands(&block)
-    return compile_context(Contexts::ExecutionContext, &block)
   end
 
   module Contexts
@@ -73,6 +67,63 @@ class RPGImperativeFactory < RPGFactory
 
       def player() = Wrappers::PlayerEventProxy.new(self)
       def this() = Wrappers::OwnEventProxy.new(self)
+    end
+
+    class GlobalContext
+      include Context
+
+      def initialize(factory)
+        @value = [nil]
+        @factory = factory
+      end
+
+      def compile
+        return @value
+      end
+
+      # Commands
+
+      def v = Wrappers::ArraySyntax.new
+      def s = Wrappers::ArraySyntax.new
+
+      def map(**args, &block)
+        args[:events], args[:data] = @factory.compile_context(Contexts::MapContext, &block)
+        @value = @factory.map(**args)
+      end
+
+      def common_event(**args, &block)
+        args[:commands] = @factory.compile_context(Contexts::ExecutionContext, &block) unless block.nil?
+        @value.push @factory.common_event(**args)
+      end
+
+      def system(**args)
+        @value = @factory.system(**args)
+      end
+
+      def mapinfo(**args)
+        id = args.delete(:id)
+        info = @factory.mapinfo(**args)
+        @value = {} unless @value.is_a?(Hash)
+        @value[id] = info
+      end
+
+      def animation(**args) = @value.push @factory.animation(**args)
+      def tileset(**args) = @value.push @factory.tileset(**args)
+
+      def actor(**args) = @value.push @factory.actor(**args)
+      def armor(**args) = @value.push @factory.armor(**args)
+      def rpg_class(**args) = @value.push @factory.rpg_class(**args)
+      def enemy(**args) = @value.push @factory.enemy(**args)
+      def item(**args) = @value.push @factory.item(**args)
+      def skill(**args) = @value.push @factory.skill(**args)
+      def state(**args) = @value.push @factory.state(**args)
+      def troop(**args) = @value.push @factory.troop(**args)
+      def weapon(**args) = @value.push @factory.weapon(**args)
+
+      def table(**args) = @factory.table(**args)
+      def object(**args) = @factory.object(**args)
+      def timing(**args) = @factory.timing(**args)
+      def frame(*objects, **args) = @factory.frame(*objects, **args)
     end
 
     class MapContext

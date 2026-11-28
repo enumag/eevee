@@ -1,4 +1,77 @@
 class RPGImperativeDumper < RPGDumper
+  def dump_ruby(object, level = 0)
+    case object
+    when RPG::Map
+      return map(object, level)
+    when RPG::CommonEvent
+      return common_event(object, level) + "\n"
+    when Array
+      return array(object, level)
+    when Hash
+      return hash(object, level)
+    when NilClass
+      return indent(level) + "nil,\n"
+    when RPG::Actor
+      return actor(object, level)
+    when RPG::Armor
+      return armor(object, level)
+    when RPG::Class
+      return rpg_class(object, level)
+    when RPG::Enemy
+      return enemy(object, level)
+    when RPG::Item
+      return item(object, level)
+    when RPG::Skill
+      return skill(object, level)
+    when RPG::State
+      return state(object, level)
+    when RPG::Troop
+      return troop(object, level)
+    when RPG::Weapon
+      return weapon(object, level)
+    when RPG::Tileset
+      return "\n" + tileset(object, level) + "\n"
+    when RPG::Animation
+      return "\n" + animation(object, level) + "\n"
+    when RPG::System
+      return system(object, level)
+    else
+      puts object.class
+    end
+  end
+
+  def array(array, level)
+    value = ""
+    array.each_with_index do |object, key|
+      next if key == 0 && object.nil?
+      value += dump_ruby(object, level)
+    end
+    value = value[1..] if value[0] == "\n"
+    return value
+  end
+
+  def hash(array, level)
+    value = ""
+    array.each do |key, object|
+      raise "unexpected hash key #{key.class}" unless key.is_a?(Integer)
+      raise "unexpected hash object #{object.class}" unless object.is_a?(RPG::MapInfo)
+      value += indent(level) + mapinfo(key, object, level)
+    end
+    return value
+  end
+
+  def mapinfo(id, mapinfo, level)
+    parts = []
+    parts.push "id: " + id.inspect
+    parts.push "parent: " + mapinfo.parent_id.inspect if mapinfo.parent_id != 0
+    parts.push "name: " + mapinfo.name.inspect if mapinfo.name != ""
+    parts.push "order: " + mapinfo.order.inspect if mapinfo.order != 0
+    parts.push "expanded: " + mapinfo.expanded.inspect if mapinfo.expanded != false
+    parts.push "scroll_x: " + mapinfo.scroll_x.inspect if mapinfo.scroll_x != 0
+    parts.push "scroll_y: " + mapinfo.scroll_y.inspect if mapinfo.scroll_y != 0
+    return command_spaced_simple("mapinfo", level, *parts)
+  end
+
   def command_array(commands, level)
     value = " {\n"
     value += command_list(commands, level + 1)
@@ -23,14 +96,16 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "name: " + event.name.inspect + ",\n" if event.name != ""
     value += indent(level + 1) + "trigger: " + RPGFactory::COMMON_EVENT_TRIGGER[event.trigger].inspect + ",\n" if event.trigger != 0
     value += indent(level + 1) + "switch: " + switch(event.switch_id) + ",\n" if event.trigger != 0
+    value += indent(level) + ")"
 
     commands = event.list.clone
     last = commands.pop
     raise "unexpected last event command" unless objects_equal?(last, DEFAULT_COMMAND)
     if event.list.count > 1
-      value += indent(level + 1) + "commands: commands" + command_array(commands, level + 1)
+      value += command_array(commands, level)
+    else
+      value += "\n"
     end
-    value += indent(level) + "),\n"
     return value
   end
 
