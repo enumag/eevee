@@ -17,6 +17,27 @@ class RPGImperativeDumper < RPGDumper
     return value
   end
 
+  def event(event, level)
+    value = indent(level) + "event(\n"
+    value += indent(level + 1) + "id: " + event.id.inspect + ",\n"
+    value += indent(level + 1) + "name: " + event.name.inspect + ",\n"
+    value += indent(level + 1) + "x: " + event.x.inspect + ",\n"
+    value += indent(level + 1) + "y: " + event.y.inspect + ",\n"
+
+    if event.pages.count > 1 || ! objects_equal?(event.pages[0], DEFAULT_PAGE)
+      value += indent(level + 1) + "pages: pages {\n"
+
+      event.pages.each_with_index do |page, i|
+        value += indent(level + 2) + page(page, level + 2) + "\n"
+      end
+
+      value += indent(level + 1) + "}\n"
+    end
+
+    value += indent(level) + ")"
+    return value
+  end
+
   # nesting reduction isn't relevant for imperative syntax
   def command_list(commands, level, nesting_reduction = false)
     commands.pop if !commands.empty? && commands[-1].code == 0
