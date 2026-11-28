@@ -17,6 +17,39 @@ class RPGImperativeDumper < RPGDumper
     return value
   end
 
+  def map(map, level)
+    names = []
+    map_id = @name[3..].to_i
+    while map_id != 0
+      names.push @maps[map_id].name + " (" + map_id.to_s + ")"
+      map_id = @maps[map_id].parent_id
+    end
+
+    value = ""
+    i = 0
+    names.reverse.each do |name|
+      value += "# " + indent(i) + name + "\n"
+      i += 1
+    end
+
+    value += indent(level) + "map(\n"
+    value += indent(level + 1) + "tileset_id: " + map.tileset_id.inspect + ",\n" if map.tileset_id != 1
+    value += indent(level + 1) + "autoplay_bgm: " + map.autoplay_bgm.inspect + ",\n" if map.autoplay_bgm != false
+    value += indent(level + 1) + "bgm: " + audio(map.bgm) + ",\n" unless objects_equal?(map.bgm, DEFAULT_AUDIO)
+    value += indent(level + 1) + "autoplay_bgs: " + map.autoplay_bgs.inspect + ",\n" if map.autoplay_bgs != false
+    value += indent(level + 1) + "bgs: " + audio(map.bgs) + ",\n" unless objects_equal?(map.bgs, DEFAULT_BGS)
+    raise "non-empty map encounter_list" if map.encounter_list != []
+    value += indent(level + 1) + "encounter_step: " + map.encounter_step.inspect + ",\n" if map.encounter_step != 30
+    value += indent(level + 1) + "events: events {\n\n"
+    map.events.each do |key, event|
+      value += event(event, level + 2) + "\n\n"
+    end
+    value += indent(level + 1) + "},\n"
+    value += indent(level + 1) + "data: " + table(map.data, level + 1, mode: :map, digits: 4) + ",\n"
+    value += indent(level) + ")\n"
+    return value
+  end
+
   def event(event, level)
     value = indent(level) + "event(\n"
     value += indent(level + 1) + "id: " + event.id.inspect + ",\n"

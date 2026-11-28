@@ -29,17 +29,8 @@ class RPGImperativeFactory < RPGFactory
     return compile_context(Contexts::ExecutionContext, &block)
   end
 
-  def pages(&block)
-    return compile_context(Contexts::EventContext, &block)
-  end
-
-  def event(id:, name:, x:, y:, pages: [])
-    event = RPG::Event.new(x, y)
-    event.id = id
-    event.name = name
-    pages.append page() if pages == []
-    event.pages = pages
-    return event
+  def events(&block)
+    return compile_context(Contexts::MapContext, &block)
   end
 
   module Contexts
@@ -83,9 +74,34 @@ class RPGImperativeFactory < RPGFactory
       def this() = Wrappers::OwnEventProxy.new(self)
     end
 
-    class EventContext
-      include Context
+    class MapContext
+      def initialize(factory)
+        @events = []
+        @factory = factory
+      end
 
+      def compile
+        return @events
+      end
+
+      # Commands
+
+      def event(id:, name:, x:, y:, pages: [])
+        event = RPG::Event.new(x, y)
+        event.id = id
+        event.name = name
+        pages.push @factory.page() if pages == []
+        event.pages = pages
+        @events.push(event)
+        return event
+      end
+
+      def pages(&block)
+        return @factory.compile_context(Contexts::EventContext, &block)
+      end
+    end
+
+    class EventContext
       def initialize(factory)
         @pages = []
         @factory = factory
