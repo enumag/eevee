@@ -92,8 +92,7 @@ class RPGFactory
     autoplay_bgs: false,
     bgs: RPG::AudioFile.new("", 80),
     encounter_list: [],
-    encounter_step: 30,
-    tileset_id: nil # Backwards compatibility
+    encounter_step: 30
   )
     verify_audio(:BGM, bgm.name)
     verify_audio(:BGS, bgs.name)
@@ -125,8 +124,6 @@ class RPGFactory
     @used_events.each do |id|
       @missing_events.push id if events_hash[id].nil?
     end
-    # Backwards compatibility
-    map.tileset_id = tileset_id if tileset_id != nil
     return map
   end
 
@@ -210,25 +207,18 @@ class RPGFactory
     through: false,
     always_on_top: false,
     trigger: :action,
-    commands: [],
-    **args # Backwards compatibility
+    commands: []
   )
-    # Backwards compatibility
-    move_animation = args[:walk_anim] if args[:walk_anim] != nil
-    move_animation = args[:walk_anime] if args[:walk_anime] != nil
-    stop_animation = args[:stop_anim] if args[:stop_anim] != nil
-    stop_animation = args[:step_anime] if args[:step_anime] != nil
-
     condition = RPG::Event::Page::Condition.new
-    condition.switch1_valid = switch1 != nil && args[:switch1_valid] != false
-    condition.switch2_valid = switch2 != nil && args[:switch2_valid] != false
-    condition.variable_valid = variable != nil && args[:variable_valid] != false
-    condition.self_switch_valid = self_switch != nil && args[:self_switch_valid] != false
-    condition.switch1_id = switch1 != nil && args[:switch1_valid] != false ? switch1 : 1
-    condition.switch2_id = switch2 != nil && args[:switch2_valid] != false ? switch2 : 1
-    condition.variable_id = variable != nil && args[:variable_valid] != false ? variable : 1
+    condition.switch1_valid = switch1 != nil
+    condition.switch2_valid = switch2 != nil
+    condition.variable_valid = variable != nil
+    condition.self_switch_valid = self_switch != nil
+    condition.switch1_id = switch1 != nil ? switch1 : 1
+    condition.switch2_id = switch2 != nil ? switch2 : 1
+    condition.variable_id = variable != nil ? variable : 1
     condition.variable_value = at_least
-    condition.self_switch_ch = self_switch != nil && args[:self_switch_valid] != false ? self_switch : "A"
+    condition.self_switch_ch = self_switch != nil ? self_switch : "A"
 
     page = RPG::Event::Page.new
     page.condition = condition
@@ -268,10 +258,7 @@ class RPGFactory
     direction: :down,
     pattern: 0,
     opacity: 255,
-    blending: :normal,
-    # Backwards compatibility
-    blend_type: nil,
-    tile_id: nil
+    blending: :normal
   )
     verify_graphic(:CHARACTER, name)
     graphic = RPG::Event::Page::Graphic.new
@@ -282,8 +269,6 @@ class RPGFactory
     graphic.pattern = pattern
     graphic.opacity = opacity
     graphic.blend_type = BLENDING_INVERSE[blending]
-    graphic.blend_type = blend_type if blend_type != nil # Backwards compatibility
-    graphic.tile_id = tile_id if tile_id != nil # Backwards compatibility
     return graphic
   end
 
@@ -350,9 +335,8 @@ class RPGFactory
   TEXT_WINDOW_INVERSE = TEXT_WINDOW.invert
 
   def change_text_options(position, window)
-    # backwards compatibility, next major can simply always use TEXT_POSITION_INVERSE / TEXT_WINDOW_INVERSE
-    position = TEXT_POSITION_INVERSE[position] unless position.is_a?(Integer)
-    window = TEXT_WINDOW_INVERSE[window] unless window.is_a?(Integer)
+    position = TEXT_POSITION_INVERSE[position]
+    window = TEXT_WINDOW_INVERSE[window]
     return command(104, position, window)
   end
 
@@ -434,19 +418,11 @@ class RPGFactory
     return command(246, seconds)
   end
 
-  def change_tone(tone = nil, frames:, red: 0, green: 0, blue: 0, gray: 0)
-    # Backwards compatibility
-    if tone.nil?
-      tone = Tone.new(red, green, blue, gray)
-    end
+  def change_tone(tone, frames:)
     return command(223, tone, frames)
   end
 
-  def change_fog_tone(tone = nil, frames:, red: 0, green: 0, blue: 0, gray: 0)
-    # Backwards compatibility
-    if tone.nil?
-      tone = Tone.new(red, green, blue, gray)
-    end
+  def change_fog_tone(tone, frames:)
     return command(205, tone, frames)
   end
 
@@ -454,19 +430,11 @@ class RPGFactory
     return command(206, opacity, frames)
   end
 
-  def change_picture_tone(number:, tone: nil, frames:, red: 0, green: 0, blue: 0, gray: 0)
-    # Backwards compatibility
-    if tone.nil?
-      tone = Tone.new(red, green, blue, gray)
-    end
+  def change_picture_tone(number:, tone:, frames:)
     return command(234, number, tone, frames)
   end
 
-  def screen_flash(color = nil, frames:, red: 0, green: 0, blue: 0, alpha: 0)
-    # Backwards compatibility
-    if color.nil?
-      color = Color.new(red, green, blue, alpha)
-    end
+  def screen_flash(color, frames:)
     return command(224, color, frames)
   end
 
@@ -562,29 +530,21 @@ class RPGFactory
     if args[:parameters] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[args[:type]], *args[:parameters])
     elsif args[:switch] != nil
-      value = args[:value] # backwards compatibility, next major can simply always use SWITCH_VALUE_INVERSE
-      value = SWITCH_VALUE_INVERSE[value] unless value.is_a?(Integer)
-      commands.append command(111, CONDITION_TYPE_INVERSE[:switch], args[:switch], value)
+      commands.append command(111, CONDITION_TYPE_INVERSE[:switch], args[:switch], SWITCH_VALUE_INVERSE[args[:value]])
     elsif args[:self_switch] != nil
-      value = args[:value] # backwards compatibility, next major can simply always use SWITCH_VALUE_INVERSE
-      value = SWITCH_VALUE_INVERSE[value] unless value.is_a?(Integer)
-      commands.append command(111, CONDITION_TYPE_INVERSE[:self_switch], args[:self_switch], value)
+      commands.append command(111, CONDITION_TYPE_INVERSE[:self_switch], args[:self_switch], SWITCH_VALUE_INVERSE[args[:value]])
     elsif args[:variable] != nil && args[:constant] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[:variable], args[:variable], 0, args[:constant], COMPARISON_INVERSE[args[:operation]])
     elsif args[:variable] != nil && args[:other_variable] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[:variable], args[:variable], 1, args[:other_variable], COMPARISON_INVERSE[args[:operation]])
     elsif args[:timer] != nil
-      value = args[:operation] # backwards compatibility, next major can simply always use SIMPLE_COMPARISON_INVERSE
-      value = SIMPLE_COMPARISON_INVERSE[value] unless value.is_a?(Integer)
-      commands.append command(111, CONDITION_TYPE_INVERSE[:timer], args[:timer], value)
+      commands.append command(111, CONDITION_TYPE_INVERSE[:timer], args[:timer], SIMPLE_COMPARISON_INVERSE[args[:operation]])
     elsif args[:character] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[:character], args[:character], DIRECTION_INVERSE[args[:facing]])
     elsif args[:gold] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[:gold], args[:gold], SIMPLE_COMPARISON_INVERSE[args[:operation]])
     elsif args[:button] != nil
-      value = args[:button] # backwards compatibility, next major can simply always use BUTTON_INVERSE
-      value = BUTTON_INVERSE[value] unless value.is_a?(Integer)
-      commands.append command(111, CONDITION_TYPE_INVERSE[:button], value)
+      commands.append command(111, CONDITION_TYPE_INVERSE[:button], BUTTON_INVERSE[args[:button]])
     elsif args[:script] != nil
       commands.append command(111, CONDITION_TYPE_INVERSE[:script], args[:script])
     end
@@ -788,8 +748,6 @@ class RPGFactory
     elsif args[:character] != nil
       parameters.append 6, args[:character], CHARACTER_PROPERTY_INVERSE[args[:property]]
     elsif args[:property] != nil
-      # Backwards compatibility
-      args[:property] = :map if args[:property] == :map_id
       parameters.append 7, OTHER_PROPERTY_INVERSE[args[:property]]
     end
 
@@ -804,8 +762,7 @@ class RPGFactory
   SWITCH_VALUE_INVERSE = SWITCH_VALUE.invert
 
   def control_switches(switches, value)
-    value = value ? 1 : 0 if [true, false].include?(value) # backwards compatibility
-    value = SWITCH_VALUE_INVERSE[value] unless value.is_a?(Integer)
+    value = SWITCH_VALUE_INVERSE[value]
     if switches.is_a?(Range)
       return command(121, switches.begin, switches.end, value)
     end
@@ -1130,16 +1087,6 @@ class RPGFactory
     return move(34)
   end
 
-  # Backward compatibility
-  def walk_anim_on; return move_animation_on; end
-  def walk_anim_off; return move_animation_off; end
-  def walk_anime_on; return move_animation_on; end
-  def walk_anime_off; return move_animation_off; end
-  def stop_anim_on; return stop_animation_on; end
-  def stop_anim_off; return stop_animation_off; end
-  def step_anime_on; return stop_animation_on; end
-  def step_anime_off; return stop_animation_off; end
-
   def direction_fix_on
     return move(35)
   end
@@ -1331,8 +1278,7 @@ class RPGFactory
     order: 0,
     expanded: false,
     scroll_x: 0,
-    scroll_y: 0,
-    parent_id: nil # Backwards compatibility
+    scroll_y: 0
   )
     mapinfo = RPG::MapInfo.new
     mapinfo.name = name
@@ -1341,8 +1287,6 @@ class RPGFactory
     mapinfo.expanded = expanded
     mapinfo.scroll_x = scroll_x
     mapinfo.scroll_y = scroll_y
-    # Backwards compatibility
-    mapinfo.parent_id = parent_id if parent_id != nil
     return mapinfo
   end
 
@@ -1371,33 +1315,25 @@ class RPGFactory
     object.name = name
     object.animation_name = animation
     object.animation_hue = hue
-    # backwards compatibility, next major can simply always use ANIMATION_POSITION_INVERSE
-    position = ANIMATION_POSITION_INVERSE[position] unless position.is_a?(Integer)
-    object.position = position
+    object.position = ANIMATION_POSITION_INVERSE[position]
     object.frame_max = frame_max
     object.frames = frames if frames != []
     object.timings = timings
     return object
   end
 
-  def frame(*objects, max: 0, data: nil)
-    # backwards compatibility, next major can drop max and data parameters
-    if data == nil
-      values = []
-      objects.each do |object|
-        raise "unexpected frame object length" if object.length != 8
-        for i in 0...8
-          values[i] = [] if values[i].nil?
-          values[i].push object[i]
-        end
+  def frame(*objects)
+    values = []
+    objects.each do |object|
+      raise "unexpected frame object length" if object.length != 8
+      for i in 0...8
+        values[i] = [] if values[i].nil?
+        values[i].push object[i]
       end
-      max = objects.length
-      data = table(x: max, y: 8, data: values.flatten)
     end
-
     object = RPG::Animation::Frame.new
-    object.cell_max = max
-    object.cell_data = data
+    object.cell_max = objects.length
+    object.cell_data = table(x: objects.length, y: 8, data: values.flatten)
     return object
   end
 
@@ -1442,26 +1378,14 @@ class RPGFactory
     condition: :none,
     scope: :none,
     duration:,
-    color: nil,
-    red: 0,
-    green: 0,
-    blue: 0,
-    alpha: 0
+    color:
   )
-    # Backwards compatibility
-    if color.nil?
-      color = Color.new(red, green, blue, alpha)
-    end
     verify_audio(:SE, se.name)
     object = RPG::Animation::Timing.new
     object.frame = frame
     object.se = se
-    # backwards compatibility, next major can simply always use TIMING_CONDITION_INVERSE
-    condition = TIMING_CONDITION_INVERSE[condition] unless condition.is_a?(Integer)
-    object.condition = condition
-    # backwards compatibility, next major can simply always use TIMING_FLASH_SCOPE_INVERSE
-    scope = TIMING_FLASH_SCOPE_INVERSE[scope] unless scope.is_a?(Integer)
-    object.flash_scope = scope
+    object.condition = TIMING_CONDITION_INVERSE[condition]
+    object.flash_scope = TIMING_FLASH_SCOPE_INVERSE[scope]
     object.flash_duration = duration
     object.flash_color = color
     return object
@@ -1502,11 +1426,7 @@ class RPGFactory
     words: RPG::System::Words.new,
     test_battlers: [RPG::System::TestBattler.new],
     switches:,
-    variables:,
-    # Backwards compatibility
-    test_troop_id: nil,
-    start_map_id: nil,
-    edit_map_id: nil
+    variables:
   )
     verify_audio(:BGM, title_bgm.name)
     verify_audio(:BGM, battle_bgm.name)
@@ -1560,10 +1480,6 @@ class RPGFactory
     object.test_battlers = test_battlers
     object.switches = switches
     object.variables = variables
-    # Backwards compatibility
-    object.test_troop_id = test_troop_id if test_troop_id != nil
-    object.start_map_id = start_map_id if start_map_id != nil
-    object.edit_map_id = edit_map_id if edit_map_id != nil
     return object
   end
 
