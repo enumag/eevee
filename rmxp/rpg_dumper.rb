@@ -35,11 +35,11 @@ class RPGDumper
     when RPG::Weapon
       return weapon(object, level)
     when RPG::Tileset
-      return tileset(object, level)
+      return tileset(object, level) + ",\n"
     when RPG::MapInfo
-      return mapinfo(object, level)
+      return mapinfo(object, level) + ",\n"
     when RPG::Animation
-      return animation(object, level)
+      return "\n" + animation(object, level) + ",\n"
     when RPG::System
       return system(object, level)
     else
@@ -1228,39 +1228,39 @@ class RPGDumper
   end
 
   def actor(object, level)
-    return indent(level) + "actor(" + object.id.inspect + ", " + object.name.inspect + "),\n"
+    return command_spaced_simple("actor", level, object.id.inspect, object.name.inspect)
   end
 
   def armor(object, level)
-    return indent(level) + "armor(" + object.id.inspect + "),\n"
+    return command_spaced_simple("armor", level, object.id.inspect)
   end
 
   def rpg_class(object, level)
-    return indent(level) + "rpg_class(" + object.id.inspect + "),\n"
+    return command_spaced_simple("rpg_class", level, object.id.inspect)
   end
 
   def enemy(object, level)
-    return indent(level) + "enemy(" + object.id.inspect + "),\n"
+    return command_spaced_simple("enemy", level, object.id.inspect)
   end
 
   def item(object, level)
-    return indent(level) + "item(" + object.id.inspect + "),\n"
+    return command_spaced_simple("item", level, object.id.inspect)
   end
 
   def skill(object, level)
-    return indent(level) + "skill(" + object.id.inspect + "),\n"
+    return command_spaced_simple("skill", level, object.id.inspect)
   end
 
   def state(object, level)
-    return indent(level) + "state(" + object.id.inspect + "),\n"
+    return command_spaced_simple("state", level, object.id.inspect)
   end
 
   def troop(object, level)
-    return indent(level) + "troop(" + object.id.inspect + "),\n"
+    return command_spaced_simple("troop", level, object.id.inspect)
   end
 
   def weapon(object, level)
-    return indent(level) + "weapon(" + object.id.inspect + "),\n"
+    return command_spaced_simple("weapon", level, object.id.inspect)
   end
 
   def tileset(tileset, level)
@@ -1282,7 +1282,7 @@ class RPGDumper
     value += indent(level + 1) + "passages: " + table(tileset.passages, level + 1, mode: :tileset, digits: 3) + ",\n"
     value += indent(level + 1) + "priorities: " + table(tileset.priorities, level + 1, mode: :tileset, digits: 2) + ",\n"
     value += indent(level + 1) + "terrain_tags: " + table(tileset.terrain_tags, level + 1, mode: :tileset, digits: 2) + ",\n"
-    value += indent(level) + "),\n"
+    value += indent(level) + ")"
     return value
   end
 
@@ -1294,12 +1294,12 @@ class RPGDumper
     value += indent(level + 1) + "expanded: " + mapinfo.expanded.inspect + ",\n" if mapinfo.expanded != false
     value += indent(level + 1) + "scroll_x: " + mapinfo.scroll_x.inspect + ",\n" if mapinfo.scroll_x != 0
     value += indent(level + 1) + "scroll_y: " + mapinfo.scroll_y.inspect + ",\n" if mapinfo.scroll_y != 0
-    value += indent(level) + "),\n"
+    value += indent(level) + ")"
     return value
   end
 
   def animation(animation, level)
-    value = "\n" + indent(level) + "animation(\n"
+    value = indent(level) + "animation(\n"
     value += indent(level + 1) + "id: " + animation.id.inspect + ",\n"
     value += indent(level + 1) + "name: " + animation.name.inspect + ",\n" if animation.name != ""
     value += indent(level + 1) + "animation: " + animation.animation_name.inspect + ",\n" if animation.animation_name != ""
@@ -1323,7 +1323,7 @@ class RPGDumper
       value += indent(level + 1) + "],\n"
     end
 
-    value += indent(level) + "),\n"
+    value += indent(level) + ")"
     return value
   end
 
