@@ -318,7 +318,6 @@ class RPGImperativeFactory < RPGFactory
       def set_move_route(character, &block)
         route, repeat, skippable = @factory.compile_context(MoveRouteContext, &block)
         @insns.push(*@factory.move_route(unwrap(character), *route, repeat: repeat, skippable: skippable))
-        return Wrappers::MoveRouteWaiter.new(self)
       end
 
       def control_variables(variables, operator = "=", **args) = @insns.push(@factory.control_variables(unwrap(variables), operator, **args))
@@ -776,18 +775,6 @@ class RPGImperativeFactory < RPGFactory
 
       def [](idx)
         return EventProxy.new(context, @context.character(idx))
-      end
-    end
-
-    class MoveRouteWaiter
-      attr_reader :context
-
-      def initialize(context)
-        @context = context
-      end
-
-      def wait
-        @context.wait_completion
       end
     end
 

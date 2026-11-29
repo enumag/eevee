@@ -315,9 +315,7 @@ class RPGImperativeDumper < RPGDumper
       when 209 # move route
         parts = collect(commands, i + 1, 509)
         i += parts.count
-        next_wait = commands.size > i + 1 && commands[i + 1].code == 210
-        value += command_move_route(command, next_wait, level)
-        i += 1 if next_wait
+        value += command_move_route(command, level)
 
       # Other commands
       when 103 # input number
@@ -797,20 +795,17 @@ class RPGImperativeDumper < RPGDumper
     return value
   end
 
-  def command_move_route(command, next_wait, level)
+  def command_move_route(command, level)
     raise "unexpected command parameters" if command.parameters.count != 2
     route = command.parameters[1]
     value = indent(level) + character(command.parameters[0]) + ".route {"
     if route.list.empty? && !route.repeat && !route.skippable
-      value += "}"
-      value += ".wait" if next_wait
-      value += "\n"
+      value += "}\n"
       return value
     end
 
     value += "\n"
     value += format_move_route(route, level)
-    value += ".wait" if next_wait
     value += "\n"
     return value
   end
