@@ -158,8 +158,8 @@ class RPGImperativeFactory < RPGFactory
         @pages.push(@factory.page(**args))
       end
 
-      def route(&block)
-        route, repeat, skippable = @factory.compile_context(Contexts::MoveRouteContext, &block)
+      def route(repeat: false, skippable: false, &block)
+        route = @factory.compile_context(Contexts::MoveRouteContext, &block)
         return @factory.route(*route, repeat: repeat, skippable: skippable)
       end
     end
@@ -315,8 +315,8 @@ class RPGImperativeFactory < RPGFactory
         @insns.push(@factory.create_context(ChoiceContext, &block))
       end
 
-      def set_move_route(character, &block)
-        route, repeat, skippable = @factory.compile_context(MoveRouteContext, &block)
+      def set_move_route(character, repeat: false, skippable: false, &block)
+        route = @factory.compile_context(MoveRouteContext, &block)
         @insns.push(*@factory.move_route(unwrap(character), *route, repeat: repeat, skippable: skippable))
       end
 
@@ -494,20 +494,15 @@ class RPGImperativeFactory < RPGFactory
       include Context
 
       def initialize(factory)
-        @repeat = false
-        @skippable = false
         @insns = []
         @factory = factory
       end
 
       def compile
-        return @factory.compile_list(@insns), @repeat, @skippable
+        return @factory.compile_list(@insns)
       end
 
       # Commands
-
-      def repeat() = @repeat = true
-      def skippable() = @skippable = true
 
       def move_down() = @insns.push(@factory.move_down)
       def move_left() = @insns.push(@factory.move_left)
@@ -738,7 +733,7 @@ class RPGImperativeFactory < RPGFactory
 
       def set_location(x:, y:, direction:) = @context.event_location(self, x: x, y: y, direction: direction)
       def swap_location(target:, direction:) = @context.event_location_swap(self, target: target, direction: direction)
-      def route(&block) = @context.set_move_route(self, &block)
+      def route(repeat: false, skippable: false, &block) = @context.set_move_route(self, repeat: repeat, skippable: skippable, &block)
       def animation(animation) = @context.show_animation(self, animation)
     end
 

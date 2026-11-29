@@ -85,8 +85,30 @@ class RPGImperativeDumper < RPGDumper
   end
 
   def route(route, level)
-    value = "route {\n"
-    value += format_move_route(route, level)
+    value = "route"
+
+    if route.repeat || route.skippable
+      value += "("
+      parts = []
+      parts.push "repeat: true" if route.repeat
+      parts.push "skippable: true" if route.skippable
+      value += parts.join(", ")
+      value += ")"
+    end
+
+    value += " {"
+    if route.list.empty?
+      value += "}\n"
+      return value
+    end
+    value += "\n"
+
+    last = route.list.pop
+    raise "unexpected last route command" unless objects_equal?(last, DEFAULT_MOVE)
+    route.list.each do |move|
+      value += indent(level + 1) + move_imp(move, level + 1) + "\n"
+    end
+    value += indent(level) + "}"
     return value
   end
 
@@ -804,28 +826,9 @@ class RPGImperativeDumper < RPGDumper
   def command_move_route(command, level)
     raise "unexpected command parameters" if command.parameters.count != 2
     route = command.parameters[1]
-    value = indent(level) + character(command.parameters[0]) + ".route {"
-    if route.list.empty? && !route.repeat && !route.skippable
-      value += "}\n"
-      return value
-    end
-
+    value = indent(level) + character(command.parameters[0]) + "."
+    value += route(route, level)
     value += "\n"
-    value += format_move_route(route, level)
-    value += "\n"
-    return value
-  end
-
-  def format_move_route(route, level)
-    value = ""
-    value += indent(level + 1) + "repeat\n" if route.repeat
-    value += indent(level + 1) + "skippable\n" if route.skippable
-    last = route.list.pop
-    raise "unexpected last route command" unless objects_equal?(last, DEFAULT_MOVE)
-    route.list.each do |move|
-      value += indent(level + 1) + move_imp(move, level + 1) + "\n"
-    end
-    value += indent(level) + "}"
     return value
   end
 
