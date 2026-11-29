@@ -180,8 +180,8 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "move_speed: " + page.move_speed.inspect + ",\n" if page.move_speed != 3
     value += indent(level + 1) + "move_frequency: " + page.move_frequency.inspect + ",\n" if page.move_frequency != 3
     value += page_route(page, level)
-    value += indent(level + 1) + "walk_anim: " + page.walk_anime.inspect + ",\n" if page.walk_anime != true
-    value += indent(level + 1) + "stop_anim: " + page.step_anime.inspect + ",\n" if page.step_anime != false
+    value += indent(level + 1) + "move_animation: " + page.walk_anime.inspect + ",\n" if page.walk_anime != true
+    value += indent(level + 1) + "stop_animation: " + page.step_anime.inspect + ",\n" if page.step_anime != false
     value += indent(level + 1) + "direction_fix: " + page.direction_fix.inspect + ",\n" if page.direction_fix != false
     value += indent(level + 1) + "through: " + page.through.inspect + ",\n" if page.through != false
     value += indent(level + 1) + "always_on_top: " + page.always_on_top.inspect + ",\n" if page.always_on_top != false
@@ -650,8 +650,8 @@ class RPGImperativeDumper < RPGDumper
     when 28 then return switch(move.parameters[0]) + " = :OFF"
     when 29 then return "change_speed " + move.parameters[0].inspect
     when 30 then return "change_frequency " + move.parameters[0].inspect
-    when 31 then return "walking_animation"
-    when 32 then return "walking_animation false"
+    when 31 then return "move_animation"
+    when 32 then return "move_animation false"
     when 33 then return "stop_animation"
     when 34 then return "stop_animation false"
     when 35 then return "direction_fix"

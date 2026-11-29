@@ -539,7 +539,7 @@ class RPGImperativeFactory < RPGFactory
       def turn_away_from_player() = @insns.push(@factory.turn_away_from_player)
       def change_speed(speed) = @insns.push(@factory.change_speed(speed))
       def change_frequency(freq) = @insns.push(@factory.change_frequency(freq))
-      def walking_animation(state = true) = @insns.push(state ? @factory.walk_anim_on : @factory.walk_anim_off)
+      def move_animation(state = true) = @insns.push(state ? @factory.walk_anim_on : @factory.walk_anim_off)
       def stop_animation(state = true) = @insns.push(state ? @factory.stop_anim_on : @factory.stop_anim_off)
       def direction_fix(state = true) = @insns.push(state ? @factory.direction_fix_on : @factory.direction_fix_off)
       def through(state = true) = @insns.push(state ? @factory.through_on : @factory.through_off)
