@@ -202,11 +202,11 @@ class RPGImperativeDumper < RPGDumper
     value += indent(level + 1) + "move_speed: " + page.move_speed.inspect + ",\n" if page.move_speed != 3
     value += indent(level + 1) + "move_frequency: " + page.move_frequency.inspect + ",\n" if page.move_frequency != 3
     value += page_route(page, level)
-    value += indent(level + 1) + "move_animation: " + page.walk_anime.inspect + ",\n" if page.walk_anime != true
-    value += indent(level + 1) + "stop_animation: " + page.step_anime.inspect + ",\n" if page.step_anime != false
-    value += indent(level + 1) + "direction_fix: " + page.direction_fix.inspect + ",\n" if page.direction_fix != false
-    value += indent(level + 1) + "through: " + page.through.inspect + ",\n" if page.through != false
-    value += indent(level + 1) + "always_on_top: " + page.always_on_top.inspect + ",\n" if page.always_on_top != false
+    value += indent(level + 1) + "move_animation: :OFF,\n" if page.walk_anime != true
+    value += indent(level + 1) + "stop_animation: :ON,\n" if page.step_anime != false
+    value += indent(level + 1) + "direction_fix: :ON,\n" if page.direction_fix != false
+    value += indent(level + 1) + "through: :ON,\n" if page.through != false
+    value += indent(level + 1) + "always_on_top: :ON,\n" if page.always_on_top != false
     value += indent(level + 1) + "trigger: " + RPGFactory::EVENT_TRIGGER[page.trigger].inspect + ",\n" if page.trigger != 0
 
     value = value == "" ? "page" : "page(\n" + value + indent(level) + ")"

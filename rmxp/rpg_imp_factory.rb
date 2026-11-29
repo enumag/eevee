@@ -155,6 +155,11 @@ class RPGImperativeFactory < RPGFactory
           args[:at_least] = args[:variable][2]
           args[:variable] = unwrap(args[:variable][0])
         end
+        args[:move_animation] = args[:move_animation] == :ON unless args[:move_animation].nil?
+        args[:stop_animation] = args[:stop_animation] == :ON unless args[:stop_animation].nil?
+        args[:direction_fix] = args[:direction_fix] == :ON unless args[:direction_fix].nil?
+        args[:through] = args[:through] == :ON unless args[:through].nil?
+        args[:always_on_top] = args[:always_on_top] == :ON unless args[:always_on_top].nil?
         @pages.push(@factory.page(**args))
       end
 
