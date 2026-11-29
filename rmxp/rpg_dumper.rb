@@ -1436,13 +1436,15 @@ class RPGDumper
     # value += indent(level + 1) + "words: " + system.words.inspect + ",\n"
     # value += indent(level + 1) + "test_battlers: " + system.test_battlers.inspect + ",\n"
 
-    value += indent(level + 1) + "switches: [\n"
+    value += indent(level + 1) + "switches: ["
+    value += "\n" if system.switches != []
     system.switches.each_with_index do |switch, index|
       value += indent(level + 2) + switch.inspect + ", # " + switch(index) + "\n"
     end
     value += indent(level + 1) + "],\n"
 
-    value += indent(level + 1) + "variables: [\n"
+    value += indent(level + 1) + "variables: ["
+    value += "\n" if system.variables != []
     system.variables.each_with_index do |variable, index|
       value += indent(level + 2) + variable.inspect + ", # " + variable(index) + "\n"
     end
