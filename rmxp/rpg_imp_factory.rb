@@ -123,7 +123,7 @@ class RPGImperativeFactory < RPGFactory
       def table(**args) = @factory.table(**args)
       def object(**args) = @factory.object(**args)
       def timing(**args) = @factory.timing(**args)
-      def frame(*objects, **args) = @factory.frame(*objects, **args)
+      def frame(*objects) = @factory.frame(*objects)
     end
 
     class MapContext
