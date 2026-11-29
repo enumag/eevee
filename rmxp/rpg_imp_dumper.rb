@@ -671,16 +671,16 @@ class RPGImperativeDumper < RPGDumper
     when 28 then return switch(move.parameters[0]) + " = :OFF"
     when 29 then return "change_speed " + move.parameters[0].inspect
     when 30 then return "change_frequency " + move.parameters[0].inspect
-    when 31 then return "move_animation"
-    when 32 then return "move_animation false"
-    when 33 then return "stop_animation"
-    when 34 then return "stop_animation false"
-    when 35 then return "direction_fix"
-    when 36 then return "direction_fix false"
-    when 37 then return "through"
-    when 38 then return "through false"
-    when 39 then return "always_on_top"
-    when 40 then return "always_on_top false"
+    when 31 then return "move_animation :ON"
+    when 32 then return "move_animation :OFF"
+    when 33 then return "stop_animation :ON"
+    when 34 then return "stop_animation :OFF"
+    when 35 then return "direction_fix :ON"
+    when 36 then return "direction_fix :OFF"
+    when 37 then return "through :ON"
+    when 38 then return "through :OFF"
+    when 39 then return "always_on_top :ON"
+    when 40 then return "always_on_top :OFF"
     when 41
       parameters = []
       parameters.append "name: " + move.parameters[0].inspect if move.parameters[0] != ""
