@@ -220,15 +220,6 @@ class RPGImperativeDumper < RPGDumper
         # Band-aid for a rare case of two code 0 commands.
         parts = collect(commands, i + 1, 0)
         i += parts.count
-      when 404 # show choices end
-        current_choices, current_cancellation, _ = choices_stack[-1]
-        if current_cancellation != 5 && current_cancellation > current_choices.count
-          current_choices.push("")
-          value += command_when(current_cancellation - 1, true, current_cancellation, current_choices, level)
-        end
-        level -= 1
-        value += indent(level) + "}\n"
-        choices_stack.pop
       when 412, 413, 604 # branch end, loop end, battle end
         # no-op
       when 102 # show choices
@@ -247,6 +238,15 @@ class RPGImperativeDumper < RPGDumper
         value += command_when_cancel(command, empty, level)
         level += 1 unless empty
         i += 1 if empty
+      when 404 # show choices end
+        current_choices, current_cancellation, _ = choices_stack[-1]
+        if current_cancellation != 5 && current_cancellation > current_choices.count
+          current_choices.push("")
+          value += command_when(current_cancellation - 1, true, current_cancellation, current_choices, level)
+        end
+        level -= 1
+        value += indent(level) + "}\n"
+        choices_stack.pop
       when 111 # if
         empty = commands[i + 1].code == 0
         value += command_condition(command, empty, level)
@@ -259,13 +259,14 @@ class RPGImperativeDumper < RPGDumper
         i += 1 if empty
       when 411 # else
         empty = commands[i + 1].code == 0
-        value.chomp! # hehe eto blep
+        value.chomp!
         value += ".else {"
         value += "}" if empty
         value += "\n"
         level += 1 unless empty
         i += 1 if empty
-      # Control flow battle commands
+
+      # Flow control battle commands
       when 301
         empty = commands[i + 1].code == 0
         value += command_battle(command, level)
