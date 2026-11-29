@@ -199,8 +199,8 @@ class Config
     return @ruby_dir.nil? ? '.yaml' : '.rb'
   end
 
-  def use_ruby?
-    return ! @ruby_dir.nil?
+  def use_ruby
+    return !@ruby_dir.nil?
   end
 end
 
@@ -222,7 +222,7 @@ def import_file(file, checksums, input_dir, output_dir)
   return nil if !local_merge && skip_file(record, data_checksum, export_checksum, import_only)
 
   # Load the data from yaml or ruby file
-  data = $CONFIG.use_ruby? ? load_ruby(export_file) : load_yaml(export_file)
+  data = $CONFIG.use_ruby ? load_ruby(export_file) : load_yaml(export_file)
 
   if data === false
     puts 'Error: ' + file + ' is not a valid file.'
@@ -230,7 +230,7 @@ def import_file(file, checksums, input_dir, output_dir)
   end
 
   if local_merge
-    local_data = $CONFIG.use_ruby? ? load_ruby(local_file) : load_yaml(local_file)
+    local_data = $CONFIG.use_ruby ? load_ruby(local_file) : load_yaml(local_file)
     if name == 'System'
       data.magic_number = local_data.magic_number
       data.edit_map_id = local_data.edit_map_id
@@ -285,7 +285,7 @@ def export_file(file, checksums, maps, input_dir, output_dir)
     switches = data.switches
     data.variables = []
     data.switches = []
-    if $CONFIG.use_ruby?
+    if $CONFIG.use_ruby
       save_ruby(output_dir + name + '.local' + $CONFIG.export_extension, data)
     else
       save_yaml(output_dir + name + '.local' + $CONFIG.export_extension, data)
@@ -297,7 +297,7 @@ def export_file(file, checksums, maps, input_dir, output_dir)
     # Prevent the 'edit_map_id' field of System from conflicting
     data.edit_map_id = $CONFIG.startup_map unless $CONFIG.startup_map == -1
   elsif name == 'MapInfos'
-    if $CONFIG.use_ruby?
+    if $CONFIG.use_ruby
       save_ruby(output_dir + name + '.local' + $CONFIG.export_extension, data)
     else
       save_yaml(output_dir + name + '.local' + $CONFIG.export_extension, data)
@@ -317,7 +317,7 @@ def export_file(file, checksums, maps, input_dir, output_dir)
 
   temp_file = Dir.tmpdir() + '/' + name + '_fixed' + $CONFIG.export_extension
 
-  if $CONFIG.use_ruby?
+  if $CONFIG.use_ruby
     save_ruby(temp_file, data, name: name, maps: maps)
   else
     # Dump the data to a yaml or ruby file
@@ -675,7 +675,7 @@ def shuffle(source, target)
     exit(false)
   end
 
-  unless $CONFIG.use_ruby?
+  unless $CONFIG.use_ruby
     puts 'This command can only be used with "ruby_path" configuration.'
     exit(false)
   end
