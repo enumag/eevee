@@ -222,7 +222,7 @@ def import_file(file, checksums, input_dir, output_dir)
   return nil if !local_merge && skip_file(record, data_checksum, export_checksum, import_only)
 
   # Load the data from yaml or ruby file
-  data = $CONFIG.use_ruby ? load_ruby(export_file) : load_yaml(export_file)
+  data = load_file(export_file, $CONFIG.use_ruby, $CONFIG.use_imperative)
 
   if data === false
     puts 'Error: ' + file + ' is not a valid file.'
@@ -230,7 +230,7 @@ def import_file(file, checksums, input_dir, output_dir)
   end
 
   if local_merge
-    local_data = $CONFIG.use_ruby ? load_ruby(local_file) : load_yaml(local_file)
+    local_data = load_file(local_file, $CONFIG.use_ruby, $CONFIG.use_imperative)
     if name == 'System'
       data.magic_number = local_data.magic_number
       data.edit_map_id = local_data.edit_map_id
@@ -368,7 +368,11 @@ def detect_cores
   end
 end
 
-def load_yaml(export_file)
+def load_file(export_file, ruby, imperative)
+  if ruby
+    return (imperative ? RPGImperativeFactory.new : RPGFactory.new).evaluate(export_file)
+  end
+
   data = nil
   File.open(export_file, "r+:UTF-8") do |input_file|
     data = YAML::unsafe_load(input_file)
@@ -379,14 +383,6 @@ end
 def save_yaml(export_file, data)
   File.open(export_file, File::WRONLY|File::CREAT|File::TRUNC|File::BINARY) do |output_file|
     File.write(output_file, YAML::dump({'root' => data}))
-  end
-end
-
-def load_ruby(export_file)
-  if $CONFIG.use_imperative
-    return (RPGImperativeFactory.new).evaluate(File.read(export_file), file: export_file)
-  else
-    return (RPGFactory.new).evaluate(File.read(export_file), file: export_file)
   end
 end
 
@@ -689,7 +685,7 @@ def shuffle(source, target)
   source = source[1..].to_i
   target = target[1..].to_i
 
-  system = load_ruby($CONFIG.export_dir + "/System.rb")
+  system = load_file($CONFIG.export_dir + "/System.rb", true, $CONFIG.use_imperative)
   array = type == "s" ? system.switches : system.variables
 
   if source >= array.length
@@ -820,7 +816,7 @@ def assets
     }
   ) do |file|
     factory = RPGFactory.new
-    factory.evaluate(File.read(input_dir + file), file: input_dir + file)
+    factory.evaluate(input_dir + file)
     next [factory.missing_assets, factory.missing_events, factory.conflicting_events, factory.conflicting_coordinates, factory.invalid_cancellations]
   end
 
@@ -830,8 +826,8 @@ def assets
 end
 
 def tiles
-  maps = load_ruby($CONFIG.export_dir + '/MapInfos.rb')
-  tilesets = load_ruby($CONFIG.export_dir + "/Tilesets.rb")
+  maps = load_file($CONFIG.export_dir + '/MapInfos.rb', true, $CONFIG.use_imperative)
+  tilesets = load_file($CONFIG.export_dir + "/Tilesets.rb", true, $CONFIG.use_imperative)
   files = Dir.entries($CONFIG.export_dir)
   files = files.select do |e|
     File.extname(e) == ".rb" && File.basename(e, ".rb").start_with?("Map") && !File.basename(e, ".rb").start_with?("MapInfos")
@@ -841,7 +837,7 @@ def tiles
 
   i = 0
   files.each do |file|
-    map = load_ruby($CONFIG.export_dir + "/" + file)
+    map = load_file($CONFIG.export_dir + "/" + file, true, $CONFIG.use_imperative)
     tileset = tilesets[map.tileset_id]
     for x in 0...map.data.xsize
       for y in 0...map.data.ysize
@@ -868,7 +864,7 @@ def tiles
 end
 
 def mapTree
-  maps = load_ruby($CONFIG.export_dir + '/MapInfos.rb')
+  maps = load_file($CONFIG.export_dir + '/MapInfos.rb', true, $CONFIG.use_imperative)
   puts dumpMaps(maps, 0, 0)
 end
 

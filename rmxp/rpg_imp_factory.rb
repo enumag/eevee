@@ -1,5 +1,6 @@
 class RPGImperativeFactory < RPGFactory
-  def evaluate(script, file: '')
+  def evaluate(file)
+    script = File.read(file)
     return compile_context(Contexts::GlobalContext) do
       eval(script, nil, file)
     end

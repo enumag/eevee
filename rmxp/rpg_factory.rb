@@ -1567,7 +1567,8 @@ class RPGFactory
     return object
   end
 
-  def evaluate(script, file: '')
+  def evaluate(file)
+    script = File.read(file)
     return eval(script, nil, file)
   end
 end
