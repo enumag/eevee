@@ -445,9 +445,7 @@ class RPGImperativeFactory < RPGFactory
       end
 
       def when_cancel(&block)
-        if block_given?
-          @cancelcode = @factory.create_context(ExecutionContext, &block)
-        end
+        @cancelcode = @factory.create_context(ExecutionContext, &block)
       end
 
       def default_choice(name, &block)
