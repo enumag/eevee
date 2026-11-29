@@ -779,19 +779,25 @@ class RPGImperativeDumper < RPGDumper
 
   def command_battle_win(command, empty, level)
     raise "unexpected command parameters" if command.parameters.count != 0
-    value = indent(level + 1) + "when_win {\n"
+    value = indent(level + 1) + "when_win {"
+    value += "}" if empty
+    value += "\n"
     return value
   end
 
   def command_battle_escape(command, empty, level)
     raise "unexpected command parameters" if command.parameters.count != 0
-    value = indent(level + 1) + "when_escape {\n"
+    value = indent(level + 1) + "when_escape {"
+    value += "}" if empty
+    value += "\n"
     return value
   end
 
   def command_battle_lose(command, empty, level)
     raise "unexpected command parameters" if command.parameters.count != 0
-    value = indent(level + 1) + "when_lose {\n"
+    value = indent(level + 1) + "when_lose {"
+    value += "}" if empty
+    value += "\n"
     return value
   end
 
