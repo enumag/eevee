@@ -204,8 +204,8 @@ class RPGFactory
     move_speed: 3,
     move_frequency: 3,
     move_route: RPG::MoveRoute.new,
-    walk_anim: true,
-    stop_anim: false,
+    move_animation: true,
+    stop_animation: false,
     direction_fix: false,
     through: false,
     always_on_top: false,
@@ -214,12 +214,10 @@ class RPGFactory
     **args # Backwards compatibility
   )
     # Backwards compatibility
-    if args[:walk_anime] != nil
-      walk_anim = args[:walk_anime]
-    end
-    if args[:step_anime] != nil
-      stop_anim = args[:step_anime]
-    end
+    move_animation = args[:walk_anim] if args[:walk_anim] != nil
+    move_animation = args[:walk_anime] if args[:walk_anime] != nil
+    stop_animation = args[:stop_anim] if args[:stop_anim] != nil
+    stop_animation = args[:step_anime] if args[:step_anime] != nil
 
     condition = RPG::Event::Page::Condition.new
     condition.switch1_valid = switch1 != nil && args[:switch1_valid] != false
@@ -239,8 +237,8 @@ class RPGFactory
     page.move_speed = move_speed
     page.move_frequency = move_frequency
     page.move_route = move_route
-    page.walk_anime = walk_anim
-    page.step_anime = stop_anim
+    page.walk_anime = move_animation
+    page.step_anime = stop_animation
     page.direction_fix = direction_fix
     page.through = through
     page.always_on_top = always_on_top
@@ -1116,27 +1114,31 @@ class RPGFactory
     return move(30, frequency)
   end
 
-  def walk_anim_on
+  def move_animation_on
     return move(31)
   end
 
-  def walk_anim_off
+  def move_animation_off
     return move(32)
   end
 
-  def stop_anim_on
+  def stop_animation_on
     return move(33)
   end
 
-  def stop_anim_off
+  def stop_animation_off
     return move(34)
   end
 
   # Backward compatibility
-  def walk_anime_on; return walk_anim_on; end
-  def walk_anime_off; return walk_anim_off; end
-  def step_anime_on; return stop_anim_on; end
-  def step_anime_off; return stop_anim_off; end
+  def walk_anim_on; return move_animation_on; end
+  def walk_anim_off; return move_animation_off; end
+  def walk_anime_on; return move_animation_on; end
+  def walk_anime_off; return move_animation_off; end
+  def stop_anim_on; return stop_animation_on; end
+  def stop_anim_off; return stop_animation_off; end
+  def step_anime_on; return stop_animation_on; end
+  def step_anime_off; return stop_animation_off; end
 
   def direction_fix_on
     return move(35)
