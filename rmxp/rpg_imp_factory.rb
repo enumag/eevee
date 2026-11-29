@@ -39,34 +39,12 @@ class RPGImperativeFactory < RPGFactory
         return holder
       end
 
-      def any_variable?(*holders)
-        return holders.any? { |it| it.is_a?(Wrappers::HolderProxy) }
-      end
+      def v = Wrappers::Variables.new(self)
+      def s = Wrappers::Switches.new(self)
 
-      def anim(id) = @factory.anim(id)
-      def character(id) = @factory.character(id)
       def color(red, green, blue, alpha = 0.0) = @factory.color(red, green, blue, alpha)
       def tone(red, green, blue, gray = 0.0) = @factory.tone(red, green, blue, gray)
       def audio(name: "", volume: 100, pitch: 100) = @factory.audio(name: name, volume: volume, pitch: pitch)
-
-      def v() = Wrappers::Variables.new(self)
-      def s() = Wrappers::Switches.new(self)
-      def event() = Wrappers::EventSourceProxy.new(self)
-      def self_switch() = Wrappers::OwnSelfSwitches.new(self)
-
-      def item() = Wrappers::Items.new(self)
-      def actor() = Wrappers::Actors.new(self)
-      def enemy() = Wrappers::Enemies.new(self)
-
-      def map() = Wrappers::GlobalValue.new(:map)
-      def party_members() = Wrappers::GlobalValue.new(:party_members)
-      def steps() = Wrappers::GlobalValue.new(:steps)
-      def play_time() = Wrappers::GlobalValue.new(:play_time)
-      def timer() = Wrappers::TimerValue.new(:timer)
-      def save_count() = Wrappers::GlobalValue.new(:save_count)
-
-      def player() = Wrappers::PlayerEventProxy.new(self)
-      def this() = Wrappers::OwnEventProxy.new(self)
     end
 
     class GlobalContext
@@ -199,6 +177,12 @@ class RPGImperativeFactory < RPGFactory
 
       # Commands
 
+      def any_variable?(*holders)
+        return holders.any? { |it| it.is_a?(Wrappers::HolderProxy) }
+      end
+
+      def self_switch() = Wrappers::OwnSelfSwitches.new(self)
+
       def script(*parts) = @insns.push(*@factory.script(parts.join("\n")))
       def text(*parts) = @insns.push(*@factory.text(*parts))
       def comment(*parts) = @insns.push(*@factory.comment(*parts))
@@ -230,6 +214,24 @@ class RPGImperativeFactory < RPGFactory
       def change_picture_tone(number:, tone:, frames:) = @insns.push(@factory.change_picture_tone(number: number, tone: tone, frames: frames))
       def screen_flash(color, frames:) = @insns.push(@factory.screen_flash(color, frames: frames))
       def screen_shake(power:, speed:, frames:) = @insns.push(@factory.screen_shake(power: power, speed: speed, frames: frames))
+
+      def anim(id) = @factory.anim(id)
+      def character(id) = @factory.character(id)
+
+      def item() = Wrappers::Items.new(self)
+      def actor() = Wrappers::Actors.new(self)
+      def enemy() = Wrappers::Enemies.new(self)
+
+      def map() = Wrappers::GlobalValue.new(:map)
+      def party_members() = Wrappers::GlobalValue.new(:party_members)
+      def steps() = Wrappers::GlobalValue.new(:steps)
+      def play_time() = Wrappers::GlobalValue.new(:play_time)
+      def timer() = Wrappers::TimerValue.new(:timer)
+      def save_count() = Wrappers::GlobalValue.new(:save_count)
+
+      def player() = Wrappers::PlayerEventProxy.new(self)
+      def this() = Wrappers::OwnEventProxy.new(self)
+      def event() = Wrappers::EventSourceProxy.new(self)
 
       def transfer_player(map:, x:, y:, direction:, fading:)
         if any_variable?(map, x, y)
