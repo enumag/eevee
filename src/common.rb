@@ -230,7 +230,7 @@ def import_file(file, checksums, input_dir, output_dir)
   end
 
   if local_merge
-    local_data = load_file(local_file, $CONFIG.use_ruby, $CONFIG.use_imperative)
+    local_data = load_file(local_file, $CONFIG.use_ruby, true)
     if name == 'System'
       data.magic_number = local_data.magic_number
       data.edit_map_id = local_data.edit_map_id
